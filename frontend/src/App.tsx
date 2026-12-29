@@ -315,7 +315,7 @@ function AppContent({
       }
     >
       <div className="max-w-4xl lg:mx-auto flex-1 w-full min-h-0 p-0 lg:p-6">
-        <div className="bg-card rounded-none lg:rounded-lg shadow-none lg:shadow-sm border-0 lg:border h-full flex flex-col">
+        <div className="bg-card rounded-none lg:rounded-lg shadow-none lg:shadow-sm border-0 lg:border h-full min-h-0 overflow-hidden flex flex-col">
           <BibleReader
             passage={biblePassage.passage}
             chapterContent={biblePassage.chapterContent}
