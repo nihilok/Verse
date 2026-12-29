@@ -22,15 +22,21 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    const handleResize = () => {
-      const desktop = window.innerWidth >= 1024;
-      setIsDesktop(desktop);
-      if (desktop) setSidebarOpen(true);
-      else setSidebarOpen(false);
-    };
+    const checkIsDesktop = () => window.innerWidth >= 1024;
+    let prevIsDesktop = checkIsDesktop();
+    setIsDesktop(prevIsDesktop);
+    setSidebarOpen(prevIsDesktop);
 
-    // Initial check
-    handleResize();
+    const handleResize = () => {
+      const desktop = checkIsDesktop();
+      // Only update sidebar state when crossing the desktop/mobile breakpoint;
+      // mobile soft keyboards trigger vertical resize events while staying below 1024px.
+      if (desktop !== prevIsDesktop) {
+        prevIsDesktop = desktop;
+        setIsDesktop(desktop);
+        setSidebarOpen(desktop);
+      }
+    };
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
