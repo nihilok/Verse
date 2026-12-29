@@ -6,7 +6,7 @@ from sqlalchemy import delete, not_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func, true
 
-from app.clients.claude_client import ClaudeAIClient
+from app.clients.ai_client import get_ai_client
 from app.clients.embedding_client import EmbeddingClient
 from app.clients.openai_embedding_client import OpenAIEmbeddingClient
 from app.core.config import get_settings
@@ -35,7 +35,7 @@ class ChatService:
     RAG_CONTEXT_LIMIT = 5  # Number of relevant messages to retrieve for context
 
     def __init__(self, embedding_client: EmbeddingClient | None = None):
-        self.client = ClaudeAIClient()
+        self.client = get_ai_client()
         settings = get_settings()
 
         # Use provided embedding client or create default OpenAI client if API key is available

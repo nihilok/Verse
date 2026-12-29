@@ -8,6 +8,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.clients.ai_client import AIAuthError, AIQuotaError
 from app.core.database import get_db
 from app.core.rate_limiter import AI_ENDPOINT_LIMIT, CHAT_ENDPOINT_LIMIT, limiter
 from app.models.models import User
@@ -502,9 +503,9 @@ async def send_chat_message(
 
             # Send completion event with stop_reason
             yield f"event: done\ndata: {json.dumps({'status': 'complete', 'stop_reason': stop_reason})}\n\n"
-        except anthropic.AuthenticationError:
+        except (AIAuthError, anthropic.AuthenticationError):
             yield _SSE_AUTH_ERROR
-        except anthropic.PermissionDeniedError:
+        except (AIQuotaError, anthropic.PermissionDeniedError):
             yield _SSE_CREDIT_ERROR
         except Exception as e:
             logger.error(f"Error streaming chat: {e}", exc_info=True)
@@ -601,9 +602,9 @@ async def create_standalone_chat(
 
             # Send completion event with stop_reason
             yield f"event: done\ndata: {json.dumps({'status': 'complete', 'stop_reason': stop_reason})}\n\n"
-        except anthropic.AuthenticationError:
+        except (AIAuthError, anthropic.AuthenticationError):
             yield _SSE_AUTH_ERROR
-        except anthropic.PermissionDeniedError:
+        except (AIQuotaError, anthropic.PermissionDeniedError):
             yield _SSE_CREDIT_ERROR
         except Exception as e:
             logger.error(f"Error streaming standalone chat creation: {e}", exc_info=True)
@@ -661,9 +662,9 @@ async def send_standalone_chat_message(
 
             # Send completion event with stop_reason
             yield f"event: done\ndata: {json.dumps({'status': 'complete', 'stop_reason': stop_reason})}\n\n"
-        except anthropic.AuthenticationError:
+        except (AIAuthError, anthropic.AuthenticationError):
             yield _SSE_AUTH_ERROR
-        except anthropic.PermissionDeniedError:
+        except (AIQuotaError, anthropic.PermissionDeniedError):
             yield _SSE_CREDIT_ERROR
         except Exception as e:
             logger.error(f"Error streaming standalone chat: {e}", exc_info=True)

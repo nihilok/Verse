@@ -1,7 +1,6 @@
 from sqlalchemy import select
 
-from app.clients.ai_client import DefinitionRequest, DefinitionResponse
-from app.clients.claude_client import ClaudeAIClient
+from app.clients.ai_client import DefinitionRequest, DefinitionResponse, get_ai_client
 from app.models.models import SavedDefinition, user_definitions
 
 
@@ -9,7 +8,7 @@ class DefinitionService:
     """Service for AI word definition operations."""
 
     def __init__(self):
-        self.client = ClaudeAIClient()
+        self.client = get_ai_client()
 
     async def generate_definition(
         self, word: str, verse_text: str, passage_reference: str

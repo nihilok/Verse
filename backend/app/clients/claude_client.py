@@ -9,6 +9,8 @@ from app.clients.ai_client import (
     DefinitionResponse,
     InsightRequest,
     InsightResponse,
+    parse_definition,
+    parse_insights,
 )
 from app.core.config import get_settings
 from app.prompts import (
@@ -94,29 +96,7 @@ class ClaudeAIClient(AIClient):
 
     def _parse_insights(self, content: str) -> dict:
         """Parse the structured response from Claude."""
-        insights = {
-            "historical_context": "",
-            "theological_significance": "",
-            "practical_application": "",
-        }
-
-        # Split by the markers
-        parts = content.split("HISTORICAL_CONTEXT:")
-        if len(parts) > 1:
-            remaining = parts[1]
-            theo_parts = remaining.split("THEOLOGICAL_SIGNIFICANCE:")
-            if len(theo_parts) > 1:
-                insights["historical_context"] = theo_parts[0].strip()
-                remaining = theo_parts[1]
-
-                prac_parts = remaining.split("PRACTICAL_APPLICATION:")
-                if len(prac_parts) > 1:
-                    insights["theological_significance"] = prac_parts[0].strip()
-                    insights["practical_application"] = prac_parts[1].strip()
-                else:
-                    insights["theological_significance"] = remaining.strip()
-
-        return insights
+        return parse_insights(content)
 
     async def generate_definition(self, request: DefinitionRequest) -> DefinitionResponse | None:
         """Generate a definition for a word in context using Claude."""
@@ -148,29 +128,7 @@ class ClaudeAIClient(AIClient):
 
     def _parse_definition(self, content: str) -> dict:
         """Parse the structured definition response from Claude."""
-        definition_parts = {
-            "definition": "",
-            "biblical_usage": "",
-            "original_language": "",
-        }
-
-        # Split by the markers
-        parts = content.split("DEFINITION:")
-        if len(parts) > 1:
-            remaining = parts[1]
-            usage_parts = remaining.split("BIBLICAL_USAGE:")
-            if len(usage_parts) > 1:
-                definition_parts["definition"] = usage_parts[0].strip()
-                remaining = usage_parts[1]
-
-                lang_parts = remaining.split("ORIGINAL_LANGUAGE:")
-                if len(lang_parts) > 1:
-                    definition_parts["biblical_usage"] = lang_parts[0].strip()
-                    definition_parts["original_language"] = lang_parts[1].strip()
-                else:
-                    definition_parts["biblical_usage"] = remaining.strip()
-
-        return definition_parts
+        return parse_definition(content)
 
     async def generate_chat_response(
         self,

@@ -1,8 +1,7 @@
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.clients.ai_client import InsightRequest, InsightResponse
-from app.clients.claude_client import ClaudeAIClient
+from app.clients.ai_client import InsightRequest, InsightResponse, get_ai_client
 from app.models.models import SavedInsight, user_insights
 
 
@@ -10,7 +9,7 @@ class InsightService:
     """Service for AI insight operations."""
 
     def __init__(self):
-        self.client = ClaudeAIClient()
+        self.client = get_ai_client()
 
     async def generate_insights(self, passage_text: str, passage_reference: str) -> InsightResponse | None:
         """Generate insights for a passage."""
