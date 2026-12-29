@@ -1,4 +1,4 @@
-# Verse — Claude Code Guide
+# Verse — Agent Instructions
 
 ## Deployment
 
